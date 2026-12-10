@@ -212,15 +212,15 @@ Panel {
     root.todoMenuTodo = todo;
     root.todoMenuOpen = true;
     Qt.callLater(function () {
-        if (!root.todoMenuOpen || !item || !todoMenuCard)
-          return;
-        var p = item.mapToItem(keyCatcher, 0, item.height);
-        var pad = Style.space(8);
-        var w = todoMenuCard.width;
-        var h = todoMenuCard.height;
-        root.todoMenuX = Math.max(pad, Math.min(p.x, keyCatcher.width - w - pad));
-        root.todoMenuY = Math.max(pad, Math.min(p.y, keyCatcher.height - h - pad));
-      });
+      if (!root.todoMenuOpen || !item || !todoMenuCard)
+        return;
+      var p = item.mapToItem(keyCatcher, 0, item.height);
+      var pad = Style.space(8);
+      var w = todoMenuCard.width;
+      var h = todoMenuCard.height;
+      root.todoMenuX = Math.max(pad, Math.min(p.x, keyCatcher.width - w - pad));
+      root.todoMenuY = Math.max(pad, Math.min(p.y, keyCatcher.height - h - pad));
+    });
   }
 
   function indentSelected(delta) {
@@ -486,20 +486,20 @@ Panel {
     if (!panelFlick || !item)
       return;
     Qt.callLater(function () {
-        if (!item)
-          return;
-        var margin = Style.space(6);
-        var point = item.mapToItem(panelFlick.contentItem, 0, 0);
-        var top = point.y;
-        var bottom = top + item.height;
-        var viewTop = panelFlick.contentY;
-        var viewBottom = viewTop + panelFlick.height;
-        var maxY = Math.max(0, panelFlick.contentHeight - panelFlick.height);
-        if (top < viewTop + margin)
-          panelFlick.contentY = Math.max(0, top - margin);
-        else if (bottom > viewBottom - margin)
-          panelFlick.contentY = Math.min(maxY, bottom + margin - panelFlick.height);
-      });
+      if (!item)
+        return;
+      var margin = Style.space(6);
+      var point = item.mapToItem(panelFlick.contentItem, 0, 0);
+      var top = point.y;
+      var bottom = top + item.height;
+      var viewTop = panelFlick.contentY;
+      var viewBottom = viewTop + panelFlick.height;
+      var maxY = Math.max(0, panelFlick.contentHeight - panelFlick.height);
+      if (top < viewTop + margin)
+        panelFlick.contentY = Math.max(0, top - margin);
+      else if (bottom > viewBottom - margin)
+        panelFlick.contentY = Math.min(maxY, bottom + margin - panelFlick.height);
+    });
   }
 
   function scrollSelectedIntoView() {
@@ -544,15 +544,15 @@ Panel {
     if (root.pendingAppendCount > 0 && root.shownTodos.length > 0) {
       root.pendingAppendCount -= 1;
       Qt.callLater(function () {
-          if (root.sortOrder === "newest") {
-            root.selectedIndex = 0;
-            if (panelFlick)
-              panelFlick.contentY = 0;
-          } else {
-            root.selectedIndex = root.shownTodos.length - 1;
-            root.scrollSelectedIntoView();
-          }
-        });
+        if (root.sortOrder === "newest") {
+          root.selectedIndex = 0;
+          if (panelFlick)
+            panelFlick.contentY = 0;
+        } else {
+          root.selectedIndex = root.shownTodos.length - 1;
+          root.scrollSelectedIntoView();
+        }
+      });
     }
   }
 
@@ -1364,13 +1364,16 @@ Panel {
             spacing: Style.spacing.labelGap
 
             Repeater {
-              model: [{
+              model: [
+                {
                   "label": "Do tomorrow",
                   "action": "defer"
-                }, {
+                },
+                {
                   "label": "Delete",
                   "action": "delete"
-                }]
+                }
+              ]
 
               delegate: Rectangle {
                 required property var modelData

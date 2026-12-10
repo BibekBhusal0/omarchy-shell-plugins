@@ -436,8 +436,8 @@ Panel {
                 root.mediaService.seekCliamp(val);
               }
               Qt.callLater(function () {
-                  root._dragging = false;
-                });
+                root._dragging = false;
+              });
             }
           }
 

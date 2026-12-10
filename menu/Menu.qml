@@ -108,8 +108,8 @@ Item {
   }
   function fallbackDesktops() {
     return [Quickshell.env("XDG_CURRENT_DESKTOP"), Quickshell.env("XDG_SESSION_DESKTOP"), Quickshell.env("DESKTOP_SESSION")].filter(function (v) {
-        return String(v || "").length > 0;
-      }).join(":");
+      return String(v || "").length > 0;
+    }).join(":");
   }
   function fallbackIsHidden(entry) {
     var id = String((entry && entry.id) || "");
@@ -307,8 +307,7 @@ Item {
       if (parsed && typeof parsed.agentDirectory === "string")
         agentDirectory = parsed.agentDirectory.trim();
       sendToAgent = root.configBool(parsed && parsed.sendToAgent, true);
-    } catch (e) {
-    }
+    } catch (e) {}
     root.searchEngineRaw = value;
     root.agentDirectoryRaw = agentDirectory;
     root.sendToAgentEnabled = sendToAgent;
@@ -587,26 +586,25 @@ Item {
       try {
         if (entry.keywords && typeof entry.keywords.join === "function")
           aliases = aliases.concat(entry.keywords);
-      } catch (e) {
-      }
+      } catch (e) {}
       appRows.push({
-          "id": "apps." + appId,
-          "parent": "apps",
-          "kind": "app",
-          "icon": "",
-          "appIcon": String(entry.icon || ""),
-          "appId": appId,
-          "label": useLib ? root.appLibrary.entryName(entry) : root.fallbackName(entry),
-          "title": "",
-          "target": "",
-          "description": subtext,
-          "action": "",
-          "provider": "",
-          "aliases": aliases,
-          "when": "",
-          "checked": "",
-          "order": 0
-        });
+        "id": "apps." + appId,
+        "parent": "apps",
+        "kind": "app",
+        "icon": "",
+        "appIcon": String(entry.icon || ""),
+        "appId": appId,
+        "label": useLib ? root.appLibrary.entryName(entry) : root.fallbackName(entry),
+        "title": "",
+        "target": "",
+        "description": subtext,
+        "action": "",
+        "provider": "",
+        "aliases": aliases,
+        "when": "",
+        "checked": "",
+        "order": 0
+      });
     }
     var merged = MenuModel.mergeAppRows(root.items, root.itemOrder, appRows);
     root.items = merged.items;
@@ -661,21 +659,21 @@ Item {
         rowId += "-";
       takenIds[rowId] = true;
       providerRows.push({
-          "id": rowId,
-          "parent": menuId,
-          "kind": "action",
-          "icon": (value === current) ? "✓" : (spec.icon || ""),
-          "label": label,
-          "title": "",
-          "target": "",
-          "description": "",
-          "action": spec.actionFor(value),
-          "provider": "",
-          "aliases": [],
-          "when": "",
-          "checked": "",
-          "order": 0
-        });
+        "id": rowId,
+        "parent": menuId,
+        "kind": "action",
+        "icon": (value === current) ? "✓" : (spec.icon || ""),
+        "label": label,
+        "title": "",
+        "target": "",
+        "description": "",
+        "action": spec.actionFor(value),
+        "provider": "",
+        "aliases": [],
+        "when": "",
+        "checked": "",
+        "order": 0
+      });
     }
     var merged = MenuModel.swapProviderRows(root.items, root.itemOrder, menuId, providerRows);
     root.items = merged.items;
@@ -843,22 +841,22 @@ Item {
       if (query && label.toLowerCase().indexOf(query) < 0 && detail.toLowerCase().indexOf(query) < 0)
         continue;
       displayModel.append({
-          "itemId": "dmenu." + i,
-          "kind": "dmenu",
-          "icon": icon,
-          "iconFont": "",
-          "appIcon": "",
-          "appId": "",
-          "label": label,
-          "target": "",
-          "detail": detail,
-          "path": "",
-          "childCount": 0,
-          "action": "",
-          "provider": "",
-          "score": i,
-          "section": ""
-        });
+        "itemId": "dmenu." + i,
+        "kind": "dmenu",
+        "icon": icon,
+        "iconFont": "",
+        "appIcon": "",
+        "appId": "",
+        "label": label,
+        "target": "",
+        "detail": detail,
+        "path": "",
+        "childCount": 0,
+        "action": "",
+        "provider": "",
+        "score": i,
+        "section": ""
+      });
     }
     layoutSerial += 1;
     if (displayModel.count === 0)
@@ -868,9 +866,9 @@ Item {
     else if (selectedIndex < 0)
       selectedIndex = 0;
     Qt.callLater(function () {
-        if (displayModel.count > 0)
-          root.revealCursor();
-      });
+      if (displayModel.count > 0)
+        root.revealCursor();
+    });
   }
 
   function rebuildDisplay() {
@@ -921,61 +919,61 @@ Item {
         var calcResult = MenuModel.calcEvaluate(query);
         if (calcResult !== null) {
           rows.unshift({
-              "itemId": "calc.result",
-              "kind": "calc",
-              "icon": "",
-              "iconFont": "",
-              "appIcon": "",
-              "appId": "",
-              "label": "= " + String(calcResult),
-              "target": "",
-              "detail": "Copy result",
-              "path": "",
-              "childCount": 0,
-              "action": "",
-              "provider": "",
-              "score": -1e15,
-              "section": ""
-            });
+            "itemId": "calc.result",
+            "kind": "calc",
+            "icon": "",
+            "iconFont": "",
+            "appIcon": "",
+            "appId": "",
+            "label": "= " + String(calcResult),
+            "target": "",
+            "detail": "Copy result",
+            "path": "",
+            "childCount": 0,
+            "action": "",
+            "provider": "",
+            "score": -1e15,
+            "section": ""
+          });
         }
         var engine = root.searchEngineTemplate();
         var engineHost = engine.url.split("/")[2] || engine.name;
         rows.push({
-            "itemId": "search.web",
+          "itemId": "search.web",
+          "kind": "action",
+          "icon": "",
+          "iconFont": "JetBrainsMono Nerd Font",
+          "appIcon": "",
+          "appId": "",
+          "label": "Search " + engine.name,
+          "target": "",
+          "detail": "'" + query + "' on " + engineHost,
+          "path": "",
+          "childCount": 0,
+          "action": "omarchy-launch-webapp '" + root.searchEngineUrl(query) + "'",
+          "provider": "",
+          "score": 1e15,
+          "section": ""
+        });
+        if (root.sendToAgentEnabled && root.defaultAgentRaw) {
+          var agent = root.agentEntry();
+          rows.push({
+            "itemId": "agent.prompt",
             "kind": "action",
-            "icon": "",
-            "iconFont": "JetBrainsMono Nerd Font",
+            "icon": agent ? agent.icon : "󰚩",
+            "iconFont": agent && agent.iconFont ? agent.iconFont : "omarchy",
             "appIcon": "",
             "appId": "",
-            "label": "Search " + engine.name,
+            "label": "Send to " + root.agentName(),
             "target": "",
-            "detail": "'" + query + "' on " + engineHost,
+            "detail": "'" + query + "'",
             "path": "",
             "childCount": 0,
-            "action": "omarchy-launch-webapp '" + root.searchEngineUrl(query) + "'",
+            "action": root.agentCommand(query),
             "provider": "",
             "score": 1e15,
             "section": ""
           });
-        if (root.sendToAgentEnabled && root.defaultAgentRaw) {
-          var agent = root.agentEntry();
-          rows.push({
-              "itemId": "agent.prompt",
-              "kind": "action",
-              "icon": agent ? agent.icon : "󰚩",
-              "iconFont": agent && agent.iconFont ? agent.iconFont : "omarchy",
-              "appIcon": "",
-              "appId": "",
-              "label": "Send to " + root.agentName(),
-              "target": "",
-              "detail": "'" + query + "'",
-              "path": "",
-              "childCount": 0,
-              "action": root.agentCommand(query),
-              "provider": "",
-              "score": 1e15,
-              "section": ""
-            });
         }
       }
     } else {
@@ -992,20 +990,20 @@ Item {
       // Keep the Apps menu alphabetical independently of provider refreshes.
       if (active === "apps") {
         rows.sort(function (a, b) {
-            var aLabel = String(a.label || "").toLowerCase();
-            var bLabel = String(b.label || "").toLowerCase();
-            if (aLabel < bLabel)
-              return -1;
-            if (aLabel > bLabel)
-              return 1;
-            var aId = String(a.itemId || "");
-            var bId = String(b.itemId || "");
-            if (aId < bId)
-              return -1;
-            if (aId > bId)
-              return 1;
-            return 0;
-          });
+          var aLabel = String(a.label || "").toLowerCase();
+          var bLabel = String(b.label || "").toLowerCase();
+          if (aLabel < bLabel)
+            return -1;
+          if (aLabel > bLabel)
+            return 1;
+          var aId = String(a.itemId || "");
+          var bId = String(b.itemId || "");
+          if (aId < bId)
+            return -1;
+          if (aId > bId)
+            return 1;
+          return 0;
+        });
       }
     }
     for (var k = 0; k < rows.length; k++)
@@ -1018,9 +1016,9 @@ Item {
     else if (selectedIndex < 0)
       selectedIndex = 0;
     Qt.callLater(function () {
-        if (displayModel.count > 0)
-          root.revealCursor();
-      });
+      if (displayModel.count > 0)
+        root.revealCursor();
+    });
   }
 
   // Contain alone parks the cursor row flush with the viewport edge, hiding
@@ -1180,8 +1178,8 @@ Item {
     deleteConfirm.selectedIndex = 1;
     root.disarmPointer();
     Qt.callLater(function () {
-        keyCatcher.forceActiveFocus();
-      });
+      keyCatcher.forceActiveFocus();
+    });
   }
 
   function confirmDelete() {
@@ -1246,8 +1244,8 @@ Item {
     if (root.appLibrary)
       root.appLibrary.refreshIcons();
     Qt.callLater(function () {
-        keyCatcher.forceActiveFocus();
-      });
+      keyCatcher.forceActiveFocus();
+    });
   }
 
   function openDmenu(payload) {
@@ -1270,8 +1268,8 @@ Item {
     opened = true;
     rebuildDisplay();
     Qt.callLater(function () {
-        keyCatcher.forceActiveFocus();
-      });
+      keyCatcher.forceActiveFocus();
+    });
   }
 
   function keybindingsTitle() {
@@ -1314,8 +1312,8 @@ Item {
     keybindingsPreloadTimer.stop();
     root.refreshKeybindings();
     Qt.callLater(function () {
-        keyCatcher.forceActiveFocus();
-      });
+      keyCatcher.forceActiveFocus();
+    });
   }
   ListModel {
     id: displayModel
@@ -1429,8 +1427,8 @@ Item {
       }
       if (root.keybindingsRefreshPending)
         Qt.callLater(function () {
-            root.refreshKeybindings();
-          });
+          root.refreshKeybindings();
+        });
     }
   }
 
@@ -1504,27 +1502,31 @@ Item {
   function killProc(proc) {
     try {
       proc.signal(9);
-    } catch (e) {
-    }
+    } catch (e) {}
     proc.running = false;
   }
 
   function loadConfigs() {
     if (configProc.running)
       return;
-    root.configQueue = [{
+    root.configQueue = [
+      {
         "kind": "engine",
         "path": Quickshell.env("HOME") + "/.config/omarchy/menu.json"
-      }, {
+      },
+      {
         "kind": "agent",
         "path": Quickshell.env("HOME") + "/.config/omarchy/defaults/agent"
-      }, {
+      },
+      {
         "kind": "default",
         "path": root.defaultMenuPath
-      }, {
+      },
+      {
         "kind": "user",
         "path": root.userMenuPath
-      }];
+      }
+    ];
     root.nextConfig();
   }
 
@@ -1704,8 +1706,8 @@ Item {
       if (exitCode !== 0 || exitStatus !== 0) {
         if (root.guardsPending)
           Qt.callLater(function () {
-              root.evaluateGuards();
-            });
+            root.evaluateGuards();
+          });
         return;
       }
       var nextWhen = ({});
@@ -1738,8 +1740,8 @@ Item {
       // process is settled before its command is set again.
       if (root.guardsPending)
         Qt.callLater(function () {
-            root.evaluateGuards();
-          });
+          root.evaluateGuards();
+        });
     }
   }
   PanelWindow {
@@ -1801,8 +1803,7 @@ Item {
 
       MouseArea {
         anchors.fill: parent
-        onClicked: {
-        }
+        onClicked: {}
       }
 
       Item {
@@ -2113,9 +2114,9 @@ Item {
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onEntered: root.selectFromPointer(row.index, row, {
-                    "x": mouseArea.mouseX,
-                    "y": mouseArea.mouseY
-                  })
+                  "x": mouseArea.mouseX,
+                  "y": mouseArea.mouseY
+                })
                 onPositionChanged: function (mouse) {
                   root.selectFromPointer(row.index, row, mouse);
                 }
@@ -2197,9 +2198,9 @@ Item {
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onEntered: root.selectFromPointer(cell.index, cell, {
-                    "x": cellMouse.mouseX,
-                    "y": cellMouse.mouseY
-                  })
+                  "x": cellMouse.mouseX,
+                  "y": cellMouse.mouseY
+                })
                 onPositionChanged: function (mouse) {
                   root.selectFromPointer(cell.index, cell, mouse);
                 }

@@ -74,17 +74,17 @@ Panel {
       return;
     root._serviceWired = true;
     ytdlService.openPanelRequested.connect(function () {
-        if (!root.opened)
-          root.open();
-      });
+      if (!root.opened)
+        root.open();
+    });
     ytdlService.openSettingsRequested.connect(function (openIt) {
-        if (!root.opened)
-          root.open();
-        if (openIt && !root.settingsPanelVisible)
-          root.openSettings();
-        else if (!openIt && root.settingsPanelVisible)
-          root.closeSettings();
-      });
+      if (!root.opened)
+        root.open();
+      if (openIt && !root.settingsPanelVisible)
+        root.openSettings();
+      else if (!openIt && root.settingsPanelVisible)
+        root.closeSettings();
+    });
   }
 
   onInputUrlChanged: {
@@ -153,15 +153,15 @@ Panel {
     if (!ytdlService)
       return;
     ytdlService.checkClipboard(function (url) {
-        if (!url || ytdlService.isUrlBusy(url)) {
-          root.clipboardUrl = "";
-          return;
-        }
-        root.clipboardUrl = url;
-        root.inputUrl = url;
-        if (urlInput.text !== url)
-          urlInput.text = url;
-      });
+      if (!url || ytdlService.isUrlBusy(url)) {
+        root.clipboardUrl = "";
+        return;
+      }
+      root.clipboardUrl = url;
+      root.inputUrl = url;
+      if (urlInput.text !== url)
+        urlInput.text = url;
+    });
   }
 
   function insertBounded(field, text) {
@@ -175,18 +175,18 @@ Panel {
     if (!ytdlService)
       return;
     ytdlService.readClipboardText(function (text) {
-        if (text)
-          root.insertBounded(urlInput, text);
-      });
+      if (text)
+        root.insertBounded(urlInput, text);
+    });
   }
 
   function pastePrimary() {
     if (!ytdlService)
       return;
     ytdlService.readPrimaryText(function (text) {
-        if (text)
-          root.insertBounded(urlInput, text);
-      });
+      if (text)
+        root.insertBounded(urlInput, text);
+    });
   }
 
   function submitUrl() {
@@ -993,7 +993,7 @@ Panel {
                       radius: parent.radius
                       color: root.activeColor
 
-                      Behavior on width  {
+                      Behavior on width {
                         NumberAnimation {
                           duration: 250
                           easing.type: Easing.OutCubic
@@ -1387,16 +1387,16 @@ Panel {
           item.activeColor = root.activeColor;
           item.fontFamily = root.fontFamily;
           item.cursorActive = Qt.binding(function () {
-              return root.cursorActive && root.focusSection === "settings";
-            });
+            return root.cursorActive && root.focusSection === "settings";
+          });
           item.selectedIndex = Qt.binding(function () {
-              return root.selectedIndex;
-            });
+            return root.selectedIndex;
+          });
           item.closeRequested.connect(root.closeSettings);
           item.inputClosed.connect(root.focusPanel);
           item.cursorMoveRequested.connect(function (i) {
-              root.focusSectionAt("settings", i);
-            });
+            root.focusSectionAt("settings", i);
+          });
         }
       }
     }

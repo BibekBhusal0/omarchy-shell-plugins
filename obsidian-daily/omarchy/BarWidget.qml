@@ -184,9 +184,9 @@ BarWidget {
     root.refreshView();
     panelItem.open();
     Qt.callLater(function () {
-        if (panelItem && typeof panelItem.focusCapture === "function")
-          panelItem.focusCapture();
-      });
+      if (panelItem && typeof panelItem.focusCapture === "function")
+        panelItem.focusCapture();
+    });
   }
   function close() {
     if (panelItem)

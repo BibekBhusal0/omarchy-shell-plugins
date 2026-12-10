@@ -246,8 +246,7 @@ Item {
   function killProc(proc) {
     try {
       proc.signal(9);
-    } catch (e) {
-    }
+    } catch (e) {}
     proc.running = false;
   }
 
@@ -334,9 +333,9 @@ Item {
     logEvent("lock-requested");
     queueSessionLock();
     Qt.callLater(function () {
-        root.refreshBackground();
-        root.refreshFingerprintStatus();
-      });
+      root.refreshBackground();
+      root.refreshFingerprintStatus();
+    });
     return true;
   }
 
@@ -1048,18 +1047,18 @@ Item {
 
     function status(): string {
       return JSON.stringify({
-          "locked": root.locked,
-          "requested": root.lockRequested,
-          "pending": root.pendingSessionLock,
-          "sessionLocked": sessionLock.locked,
-          "secure": sessionLock.secure,
-          "realScreens": root.realScreenCount(),
-          "passwordPam": root.passwordPamConfigured,
-          "fingerprint": root.fingerprintConfigured,
-          "authenticating": root.authenticating,
-          "lastEvent": root.lastEvent,
-          "lastEventAt": root.lastEventAt
-        });
+        "locked": root.locked,
+        "requested": root.lockRequested,
+        "pending": root.pendingSessionLock,
+        "sessionLocked": sessionLock.locked,
+        "secure": sessionLock.secure,
+        "realScreens": root.realScreenCount(),
+        "passwordPam": root.passwordPamConfigured,
+        "fingerprint": root.fingerprintConfigured,
+        "authenticating": root.authenticating,
+        "lastEvent": root.lastEvent,
+        "lastEventAt": root.lastEventAt
+      });
     }
 
     function preview(): string {

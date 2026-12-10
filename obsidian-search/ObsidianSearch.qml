@@ -67,8 +67,8 @@ Item {
     root.filter();
     root.runSearch();
     Qt.callLater(function () {
-        keyCatcher.forceActiveFocus();
-      });
+      keyCatcher.forceActiveFocus();
+    });
   }
 
   function close() {
@@ -296,8 +296,7 @@ Item {
                 aliases.push(alias);
             }
           }
-        } catch (e) {
-        }
+        } catch (e) {}
       }
       var icon = "󰠮";
       if (kind === "Canvas")
@@ -310,18 +309,18 @@ Item {
         icon = "󱘒";
       var aliasText = aliases.join(", ").substring(0, 256);
       rows.push({
-          "icon": icon,
-          "label": parts[0],
-          "detail": aliasText ? kind + " · " + aliasText : kind,
-          "action": uri,
-          "title": parts[0],
-          "domain": path,
-          "tags": aliases,
-          "aliases": aliases,
-          "link": uri,
-          "kind": kind,
-          "rel": path
-        });
+        "icon": icon,
+        "label": parts[0],
+        "detail": aliasText ? kind + " · " + aliasText : kind,
+        "action": uri,
+        "title": parts[0],
+        "domain": path,
+        "tags": aliases,
+        "aliases": aliases,
+        "link": uri,
+        "kind": kind,
+        "rel": path
+      });
     }
     return rows;
   }
@@ -346,25 +345,25 @@ Item {
       if (newRel) {
         var newName = root.safeNameFor(newRel);
         shown.push({
-            "icon": "󱘒",
-            "label": "Create new note - " + newName,
-            "detail": "Create '" + newRel + "' in " + root.vaultName,
-            "action": "obsidian://new?vault=" + encodeURIComponent(root.vaultName) + "&name=" + encodeURIComponent(newName),
-            "title": newName,
-            "domain": root.vaultName,
-            "link": "",
-            "kind": "New Note",
-            "rel": newRel
-          });
+          "icon": "󱘒",
+          "label": "Create new note - " + newName,
+          "detail": "Create '" + newRel + "' in " + root.vaultName,
+          "action": "obsidian://new?vault=" + encodeURIComponent(root.vaultName) + "&name=" + encodeURIComponent(newName),
+          "title": newName,
+          "domain": root.vaultName,
+          "link": "",
+          "kind": "New Note",
+          "rel": newRel
+        });
       }
     }
     shown = shown.filter(function (row) {
-        if (row.kind === "Daily Note")
-          return wantDaily;
-        if (row.kind === "Template")
-          return wantTemplates;
-        return true;
-      });
+      if (row.kind === "Daily Note")
+        return wantDaily;
+      if (row.kind === "Template")
+        return wantTemplates;
+      return true;
+    });
     root.items = shown;
     root.rebuildDisplay();
   }
@@ -401,9 +400,9 @@ Item {
     else if (selectedIndex < 0)
       selectedIndex = 0;
     Qt.callLater(function () {
-        if (displayModel.count > 0)
-          resultList.positionViewAtIndex(root.selectedIndex, ListView.Contain);
-      });
+      if (displayModel.count > 0)
+        resultList.positionViewAtIndex(root.selectedIndex, ListView.Contain);
+    });
   }
 
   function select(delta) {
@@ -544,8 +543,7 @@ Item {
   function killProc(proc) {
     try {
       proc.signal(9);
-    } catch (e) {
-    }
+    } catch (e) {}
     proc.running = false;
   }
 
@@ -691,8 +689,7 @@ Item {
 
       MouseArea {
         anchors.fill: parent
-        onClicked: {
-        }
+        onClicked: {}
       }
 
       Item {
