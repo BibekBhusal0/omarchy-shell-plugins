@@ -13,12 +13,18 @@ Row {
   property bool showLayout: true
   property bool showCapsLock: true
   readonly property bool queryActive: active && (showLayout || showCapsLock)
-  property var state: ({ label: "—", capsLock: false })
+  property var state: ({
+      label: "—",
+      capsLock: false
+    })
   property string preferredKeyboard: ""
   property bool pending: false
   spacing: Style.space(18)
 
-  Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
+  Commons.Translations {
+    id: strings
+    directory: Qt.resolvedUrl("i18n")
+  }
 
   function refresh() {
     if (!queryActive)
@@ -101,7 +107,10 @@ Row {
           throw new Error("keyboard query failed");
         root.state = KeyboardState.fromDevices(JSON.parse(output), root.preferredKeyboard);
       } catch (error) {
-        root.state = ({ label: "—", capsLock: false });
+        root.state = ({
+            label: "—",
+            capsLock: false
+          });
       }
       if (root.pending) {
         root.pending = false;

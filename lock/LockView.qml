@@ -10,7 +10,10 @@ import qs.Ui
 Item {
   id: root
 
-  Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
+  Commons.Translations {
+    id: strings
+    directory: Qt.resolvedUrl("i18n")
+  }
 
   property string backgroundPath: ""
   property int backgroundVersion: 0
@@ -30,7 +33,8 @@ Item {
   property bool showCapsLock: true
   property bool showMedia: true
   property real forgotPasswordScreenOffSeconds: 3.5
-  onForgotPasswordScreenOffSecondsChanged: if (forgotPasswordScreenOffSeconds === 0) forgotPasswordSleepTimer.stop()
+  onForgotPasswordScreenOffSecondsChanged: if (forgotPasswordScreenOffSeconds === 0)
+    forgotPasswordSleepTimer.stop()
   property string language: "auto"
   readonly property string languageOverride: {
     var code = language.split(/[-_]/)[0];
