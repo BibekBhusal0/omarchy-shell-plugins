@@ -6,3 +6,4 @@
 ## Fixes
 
 - Opening the keybindings list, from the **Keybindings** row or a `Super + K` style binding, now shows your binds instead of the main menu.
+- Compatible with Qt 6.12 used by Omarchy 4.5 and later
