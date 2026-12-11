@@ -18,6 +18,9 @@ New in this clone:
 - Security prompt for "Forgot password" that alerts and blanks the screen
 - Separate password and fingerprint PAM authentication flows
 - Full keyboard navigation across every control
+- Current keyboard layout and Caps Lock warning below the password field
+- Configurable wallpaper dim and blur
+- Optional English and Russian interface language
 
 ## Requirements
 
@@ -33,14 +36,29 @@ omarchy plugin add https://github.com/BibekBhusal0/omarchy-better-lock.git --ena
 
 ## Configuration
 
-Options live in `~/.config/omarchy/lock.json` (watched live, so edits apply instantly):
+Options live in `~/.config/omarchy/lock.json` (re-read every 10 seconds, so edits apply without a shell restart):
 
 ```json
 {
+  "language": "auto",
   "timeFormat": "hh:mm AP",
-  "dateFormat": "dddd, MMMM d"
+  "dateFormat": "dddd, MMMM d",
+  "showKeyboardLayout": true,
+  "showCapsLock": true,
+  "showMedia": true,
+  "showForgotPassword": true,
+  "allowFingerprint": true,
+  "screenOffSeconds": 5,
+  "suspendSeconds": 0,
+  "forgotPasswordScreenOffSeconds": 3.5,
+  "backgroundDim": 0.35,
+  "backgroundBlur": 1.0,
+  "backgroundBlurMax": 128,
+  "backgroundBlurMultiplier": 1.6
 }
 ```
+
+Set `language` to `"auto"` to follow Omarchy, or `"en"` / `"ru"` to override the lock screen language. Numeric values are clamped: dim and blur 0 to 1, blur max 0 to 128, blur multiplier 0 to 2. Set any timer to `0` to disable it. `screenOffSeconds` blanks the display after locked inactivity, `suspendSeconds` suspends after locked inactivity, and `forgotPasswordScreenOffSeconds` controls the delay after pressing Forgot password.
 
 ## Uninstall
 
@@ -51,6 +69,8 @@ omarchy plugin remove bibek.lock
 ## Credits
 
 Lock screen service and layout adapted from the built-in `omarchy.lock` by the Omarchy team.
+
+Keyboard layout indicator, Caps Lock warning, wallpaper effects, customizable timers, and the English/Russian catalogs are based on [jmihbay/omarchy-better-than-better-lock](https://github.com/jmihbay/omarchy-better-than-better-lock) (MIT).
 
 This plugin is licensed under the [MIT License](../LICENSE).
 

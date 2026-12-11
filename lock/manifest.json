@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "id": "bibek.lock",
   "name": "Better Lock",
-  "version": "1.0.7",
+  "version": "1.1.0",
   "author": "Bibek Bhusal",
-  "description": "Quickshell session lock clone with date/time, power controls, and forgot password prompt.",
+  "description": "Quickshell session lock clone with date/time, power controls, keyboard layout, wallpaper effects, and forgot password prompt.",
   "homepage": "https://github.com/BibekBhusal0/omarchy-better-lock",
   "kinds": ["service"],
   "keepLoaded": true,
@@ -16,7 +16,20 @@
   },
   "defaults": {
     "timeFormat": "hh:mm AP",
-    "dateFormat": "dddd, MMMM d"
+    "dateFormat": "dddd, MMMM d",
+    "showKeyboardLayout": true,
+    "showCapsLock": true,
+    "showMedia": true,
+    "backgroundDim": 0.35,
+    "backgroundBlur": 1.0,
+    "backgroundBlurMax": 128,
+    "backgroundBlurMultiplier": 1.6,
+    "showForgotPassword": true,
+    "allowFingerprint": true,
+    "screenOffSeconds": 5,
+    "suspendSeconds": 0,
+    "forgotPasswordScreenOffSeconds": 3.5,
+    "language": "auto"
   },
   "schema": [
     {
@@ -32,6 +45,97 @@
       "label": "Date format",
       "defaultValue": "dddd, MMMM d",
       "description": "Format string for lock screen date text"
+    },
+    {
+      "key": "showKeyboardLayout",
+      "type": "boolean",
+      "label": "Show keyboard layout",
+      "defaultValue": true,
+      "description": "Show the current keyboard layout below the password field"
+    },
+    {
+      "key": "showCapsLock",
+      "type": "boolean",
+      "label": "Show Caps Lock warning",
+      "defaultValue": true,
+      "description": "Show a warning while Caps Lock is on"
+    },
+    {
+      "key": "showMedia",
+      "type": "boolean",
+      "label": "Show media player",
+      "defaultValue": true,
+      "description": "Show the now-playing widget and its controls"
+    },
+    {
+      "key": "backgroundDim",
+      "type": "number",
+      "label": "Wallpaper dim",
+      "defaultValue": 0.35,
+      "description": "Theme-colored dim over the wallpaper, 0 to 1"
+    },
+    {
+      "key": "backgroundBlur",
+      "type": "number",
+      "label": "Wallpaper blur",
+      "defaultValue": 1.0,
+      "description": "Wallpaper blur amount, 0 to 1"
+    },
+    {
+      "key": "backgroundBlurMax",
+      "type": "number",
+      "label": "Wallpaper blur max",
+      "defaultValue": 128,
+      "description": "Maximum blur radius, 0 to 128"
+    },
+    {
+      "key": "backgroundBlurMultiplier",
+      "type": "number",
+      "label": "Wallpaper blur multiplier",
+      "defaultValue": 1.6,
+      "description": "Blur multiplier, 0 to 2"
+    },
+    {
+      "key": "showForgotPassword",
+      "type": "boolean",
+      "label": "Show Forgot password button",
+      "defaultValue": true,
+      "description": "Show the Forgot password prompt"
+    },
+    {
+      "key": "allowFingerprint",
+      "type": "boolean",
+      "label": "Allow fingerprint unlock",
+      "defaultValue": true,
+      "description": "Discover and use fingerprint authentication"
+    },
+    {
+      "key": "screenOffSeconds",
+      "type": "number",
+      "label": "Turn off display after inactivity (seconds)",
+      "defaultValue": 5,
+      "description": "0 disables the display blank timer"
+    },
+    {
+      "key": "suspendSeconds",
+      "type": "number",
+      "label": "Suspend after inactivity (seconds)",
+      "defaultValue": 0,
+      "description": "0 disables the suspend timer"
+    },
+    {
+      "key": "forgotPasswordScreenOffSeconds",
+      "type": "number",
+      "label": "Turn off display after Forgot password (seconds)",
+      "defaultValue": 3.5,
+      "description": "0 disables the forgot password blank timer"
+    },
+    {
+      "key": "language",
+      "type": "string",
+      "label": "Interface language (auto, en, ru)",
+      "defaultValue": "auto",
+      "description": "auto follows Omarchy; en and ru override the lock screen language"
     }
   ]
 }

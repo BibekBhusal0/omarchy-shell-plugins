@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Effects
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Mpris
 import qs.Commons
 import qs.Commons as Commons
@@ -9,12 +10,14 @@ import qs.Ui
 Item {
   id: root
 
+  Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
+
   property string backgroundPath: ""
   property int backgroundVersion: 0
   property bool fingerprintConfigured: false
   property bool authenticatingPassword: false
   property string failureMessage: ""
-  property string forgotPasswordMessage: ""
+  property string forgotPasswordName: ""
   property int failedAttempts: 0
   property bool inputEnabled: true
   property bool loadBackground: true
@@ -23,10 +26,43 @@ Item {
   property string userName: Quickshell.env("USER") || Quickshell.env("LOGNAME") || "User"
   property string timeFormat: "hh:mm AP"
   property string dateFormat: "dddd, MMMM d"
+  property bool showKeyboardLayout: true
+  property bool showCapsLock: true
+  property bool showMedia: true
+  property real forgotPasswordScreenOffSeconds: 3.5
+  onForgotPasswordScreenOffSecondsChanged: if (forgotPasswordScreenOffSeconds === 0) forgotPasswordSleepTimer.stop()
+  property string language: "auto"
+  readonly property string languageOverride: {
+    var code = language.split(/[-_]/)[0];
+    return code === "en" || code === "ru" ? code : "";
+  }
+  FileView {
+    id: overrideCatalog
+    path: root.languageOverride ? Qt.resolvedUrl("i18n/" + root.languageOverride + ".json") : ""
+    blockLoading: true
+    printErrors: false
+  }
+  readonly property var overrideStrings: {
+    if (!languageOverride)
+      return ({});
+    try {
+      return JSON.parse(overrideCatalog.text() || "{}");
+    } catch (error) {
+      return ({});
+    }
+  }
+  function label(key, fallback) {
+    return overrideStrings[key] || fallback;
+  }
+  property bool showForgotPassword: true
+  property real backgroundDim: 0.35
+  property real backgroundBlur: 1.0
+  property int backgroundBlurMax: 128
+  property real backgroundBlurMultiplier: 1.6
   property int focusIndex: 0
   property bool mediaPopupVisible: false
 
-  readonly property string placeholderText: "Enter Password"
+  readonly property string placeholderText: root.label("lock.enterPassword", Commons.I18n.t("lock.enterPassword"))
   readonly property int fieldWidth: 381
   readonly property int fieldHeight: 67
   readonly property int outlineThickness: 3
@@ -39,7 +75,7 @@ Item {
   readonly property bool errorState: failureMessage.length > 0
   readonly property var inputBorderSpec: errorState ? Border.surfaceSpec("lock", "border-error", Commons.Color.lock.borderError, root.outlineThickness, "border-alpha") : (passwordInput.activeFocus ? Border.surfaceSpec("lock", "border-active", Commons.Color.lock.borderActive, root.outlineThickness, "border-alpha") : Border.surfaceSpec("lock", "border", Commons.Color.lock.border, 1, "border-alpha"))
 
-  readonly property var mprisPlayers: Mpris.players ? Mpris.players.values : []
+  readonly property var mprisPlayers: root.showMedia && Mpris.players ? Mpris.players.values : []
   readonly property var activeMprisPlayer: {
     if (!mprisPlayers)
       return null;
@@ -62,8 +98,10 @@ Item {
   readonly property string mediaArtUrl: activeMprisPlayer ? (activeMprisPlayer.trackArtUrl || "") : ""
   readonly property bool isMediaPlaying: activeMprisPlayer ? activeMprisPlayer.isPlaying : false
 
-  property string currentTimeString: ""
-  property string currentDateString: ""
+  property date now: new Date()
+  readonly property var displayLocale: Qt.locale(languageOverride === "ru" ? "ru_RU" : languageOverride === "en" ? "en_US" : Commons.I18n.formatLocale)
+  readonly property string currentTimeString: displayLocale.toString(now, timeFormat)
+  readonly property string currentDateString: displayLocale.toString(now, dateFormat)
 
   signal submitPassword(string password)
   signal passwordTextEdited(string password)
@@ -76,7 +114,9 @@ Item {
   signal forgotPasswordTriggered
 
   function activeIndices() {
-    var list = [0, 1];
+    var list = [0];
+    if (showForgotPassword)
+      list.push(1);
     if (hasMedia) {
       list.push(2);
       if (mediaPopupVisible && activeMprisPlayer) {
@@ -165,13 +205,16 @@ Item {
   }
 
   function handleForgotPassword() {
+    if (!root.showForgotPassword)
+      return;
     root.wakeRequested();
     root.passwordTextEdited("");
     var nameStr = root.userName ? root.userName : "User";
     var capName = nameStr.charAt(0).toUpperCase() + nameStr.slice(1);
-    root.forgotPasswordMessage = capName + " never forgots his password. You are not him, Locking down";
+    root.forgotPasswordName = capName;
     forgotPasswordTriggered();
-    forgotPasswordSleepTimer.restart();
+    if (forgotPasswordScreenOffSeconds > 0)
+      forgotPasswordSleepTimer.restart();
   }
 
   function ensureFocusValid() {
@@ -184,6 +227,13 @@ Item {
   }
 
   onPasswordTextChanged: syncPasswordText()
+  onShowForgotPasswordChanged: {
+    if (!showForgotPassword) {
+      forgotPasswordSleepTimer.stop();
+      forgotPasswordName = "";
+    }
+    ensureFocusValid();
+  }
   onActiveMprisPlayerChanged: ensureFocusValid()
   onHasMediaChanged: ensureFocusValid()
   onMediaPopupVisibleChanged: {
@@ -216,16 +266,12 @@ Item {
     running: root.visible
     repeat: true
     triggeredOnStart: true
-    onTriggered: {
-      var now = new Date();
-      currentTimeString = Qt.formatDateTime(now, root.timeFormat);
-      currentDateString = Qt.formatDateTime(now, root.dateFormat);
-    }
+    onTriggered: root.now = new Date()
   }
 
   Timer {
     id: forgotPasswordSleepTimer
-    interval: 3500
+    interval: Math.max(1, Math.round(root.forgotPasswordScreenOffSeconds * 1000))
     repeat: false
     onTriggered: {
       root.sleepRequested();
@@ -286,15 +332,15 @@ Item {
       source: wallpaper
       autoPaddingEnabled: false
       blurEnabled: root.loadBackground && wallpaper.status === Image.Ready
-      blur: 1.0
-      blurMax: 128
-      blurMultiplier: 1.6
+      blur: root.backgroundBlur
+      blurMax: root.backgroundBlurMax
+      blurMultiplier: root.backgroundBlurMultiplier
       contrast: -0.10
     }
 
     Rectangle {
       anchors.fill: parent
-      color: Qt.rgba(0, 0, 0, 0.35)
+      color: Qt.rgba(Commons.Color.background.r, Commons.Color.background.g, Commons.Color.background.b, root.backgroundDim)
     }
 
     MouseArea {
@@ -310,12 +356,13 @@ Item {
 
     Text {
       id: forgotPasswordMsgText
-      visible: root.forgotPasswordMessage.length > 0
+      textFormat: Text.PlainText
+      visible: root.forgotPasswordName.length > 0
       anchors.top: parent.top
       anchors.topMargin: 80
       anchors.horizontalCenter: parent.horizontalCenter
       width: Math.min(root.width - 80, 720)
-      text: root.forgotPasswordMessage
+      text: root.label("lock.forgotPasswordMessage", strings.t("lock.forgotPasswordMessage")).arg(root.forgotPasswordName)
       color: Commons.Color.lock.textError
       font.family: Style.font.family
       font.pixelSize: Math.round(Style.font.heading * 1.6)
@@ -501,6 +548,7 @@ Item {
       spacing: 6
 
       Text {
+        textFormat: Text.PlainText
         anchors.horizontalCenter: parent.horizontalCenter
         text: root.currentTimeString
         color: Commons.Color.lock.text
@@ -511,6 +559,7 @@ Item {
       }
 
       Text {
+        textFormat: Text.PlainText
         anchors.horizontalCenter: parent.horizontalCenter
         text: root.currentDateString
         color: Commons.Color.lock.placeholder
@@ -568,8 +617,8 @@ Item {
           }
           if (text.length > 0 && root.failureMessage.length > 0)
             root.clearFailureRequested();
-          if (text.length > 0 && root.forgotPasswordMessage.length > 0)
-            root.forgotPasswordMessage = "";
+          if (text.length > 0 && root.forgotPasswordName.length > 0)
+            root.forgotPasswordName = "";
         }
 
         onAccepted: {
@@ -594,6 +643,8 @@ Item {
               root.passwordTextEdited("");
             }
             event.accepted = true;
+          } else if (event.key === Qt.Key_CapsLock) {
+            keyboardStatus.refreshSoon();
           } else if (event.modifiers & Qt.ControlModifier && event.key === Qt.Key_U) {
             root.passwordTextEdited("");
             event.accepted = true;
@@ -602,8 +653,9 @@ Item {
       }
 
       Text {
+        textFormat: Text.PlainText
         anchors.fill: passwordInput
-        text: root.authenticatingPassword ? "Checking…" : (root.failureMessage.length > 0 ? root.failureMessage : root.placeholderText)
+        text: root.authenticatingPassword ? root.label("lock.checking", Commons.I18n.t("lock.checking")) : (root.failureMessage.length > 0 ? root.label("lock.authenticationFailed", Commons.I18n.t("lock.authenticationFailed")).arg(root.failedAttempts.toLocaleString(root.displayLocale, "f", 0)) : root.placeholderText)
         visible: passwordInput.text.length === 0
         color: root.authenticatingPassword ? Commons.Color.lock.text : (root.failureMessage.length > 0 ? Commons.Color.lock.textError : Commons.Color.lock.placeholder)
         font.family: Style.font.family
@@ -630,12 +682,24 @@ Item {
       }
     }
 
+    KeyboardStatus {
+      id: keyboardStatus
+      anchors.top: inputField.bottom
+      anchors.topMargin: Style.space(16)
+      anchors.horizontalCenter: parent.horizontalCenter
+      active: root.loadBackground && root.visible
+      showLayout: root.showKeyboardLayout
+      showCapsLock: root.showCapsLock
+      capsLockLabel: root.overrideStrings["lock.capsLockOn"] || ""
+    }
+
     Button {
       id: forgotPasswordBtn
-      anchors.top: inputField.bottom
-      anchors.topMargin: 16
+      visible: root.showForgotPassword
+      anchors.top: keyboardStatus.bottom
+      anchors.topMargin: keyboardStatus.height > 0 ? Style.space(8) : Style.space(16)
       anchors.horizontalCenter: parent.horizontalCenter
-      text: "Forgot password"
+      text: root.label("lock.forgotPassword", strings.t("lock.forgotPassword"))
       fontSize: Style.font.bodySmall
       foreground: Commons.Color.lock.placeholder
       background: "transparent"
@@ -654,7 +718,7 @@ Item {
 
       Button {
         id: sleepButton
-        text: "Sleep"
+        text: root.label("lock.sleep", strings.t("lock.sleep"))
         iconText: "󰤄"
         bordered: true
         horizontalPadding: 20
@@ -665,7 +729,7 @@ Item {
 
       Button {
         id: shutdownButton
-        text: "Shutdown"
+        text: root.label("lock.shutdown", strings.t("lock.shutdown"))
         iconText: "󰐥"
         bordered: true
         horizontalPadding: 20
@@ -676,7 +740,7 @@ Item {
 
       Button {
         id: restartButton
-        text: "Restart"
+        text: root.label("lock.restart", strings.t("lock.restart"))
         iconText: "󰜉"
         bordered: true
         horizontalPadding: 20
