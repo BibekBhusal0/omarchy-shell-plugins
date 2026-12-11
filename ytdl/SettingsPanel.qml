@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import QtQuick.Controls
 import Quickshell
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 // Labeled, scrollable settings view for the downloader.
@@ -15,8 +16,8 @@ Flickable {
   boundsBehavior: Flickable.StopAtBounds
 
   property var ytdlService: null
-  property color foreground: Color.popups.text
-  property color activeColor: Color.accent
+  property color foreground: Commons.Color.popups.text
+  property color activeColor: Commons.Color.accent
   property string fontFamily: Style.font.family
 
   property bool cursorActive: false

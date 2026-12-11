@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 Panel {
@@ -14,8 +15,8 @@ Panel {
   property var timerService: null
   readonly property var barIdentity: hostWidget || root
 
-  readonly property color foreground: Color.popups.text
-  readonly property color activeColor: Color.accent
+  readonly property color foreground: Commons.Color.popups.text
+  readonly property color activeColor: Commons.Color.accent
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
   readonly property string progressBarStyle: root.fileConfig.progressBarStyle || "linear"
   property var fileConfig: ({})
@@ -415,7 +416,7 @@ Panel {
             visible: root.installError !== ""
             width: parent.width
             text: root.installError
-            color: Color.urgent
+            color: Commons.Color.urgent
             font.family: root.fontFamily
             font.pixelSize: Style.font.bodySmall
             wrapMode: Text.WordWrap
