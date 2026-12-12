@@ -1,4 +1,6 @@
 {
   "timeFormat": "hh:mm AP",
-  "dateFormat": "dddd, MMMM d"
+  "dateFormat": "dddd, MMMM d",
+  "showKeyboardLayout": false,
+  "showCapsLock": false
 }

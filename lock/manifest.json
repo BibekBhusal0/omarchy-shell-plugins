@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "bibek.lock",
   "name": "Better Lock",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "author": "Bibek Bhusal",
   "description": "Quickshell session lock clone with date/time, power controls, keyboard layout, wallpaper effects, and forgot password prompt.",
   "homepage": "https://github.com/BibekBhusal0/omarchy-better-lock",
@@ -17,8 +17,8 @@
   "defaults": {
     "timeFormat": "hh:mm AP",
     "dateFormat": "dddd, MMMM d",
-    "showKeyboardLayout": true,
-    "showCapsLock": true,
+    "showKeyboardLayout": false,
+    "showCapsLock": false,
     "showMedia": true,
     "backgroundDim": 0.35,
     "backgroundBlur": 1.0,
@@ -50,14 +50,14 @@
       "key": "showKeyboardLayout",
       "type": "boolean",
       "label": "Show keyboard layout",
-      "defaultValue": true,
+      "defaultValue": false,
       "description": "Show the current keyboard layout below the password field"
     },
     {
       "key": "showCapsLock",
       "type": "boolean",
       "label": "Show Caps Lock warning",
-      "defaultValue": true,
+      "defaultValue": false,
       "description": "Show a warning while Caps Lock is on"
     },
     {

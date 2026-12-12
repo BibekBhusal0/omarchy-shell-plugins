@@ -29,8 +29,8 @@ Item {
   property string userName: Quickshell.env("USER") || Quickshell.env("LOGNAME") || "User"
   property string timeFormat: "hh:mm AP"
   property string dateFormat: "dddd, MMMM d"
-  property bool showKeyboardLayout: true
-  property bool showCapsLock: true
+  property bool showKeyboardLayout: false
+  property bool showCapsLock: false
   property bool showMedia: true
   property real forgotPasswordScreenOffSeconds: 3.5
   onForgotPasswordScreenOffSecondsChanged: if (forgotPasswordScreenOffSeconds === 0)

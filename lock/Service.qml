@@ -38,8 +38,8 @@ Item {
 
   property string timeFormat: setting("timeFormat", "hh:mm AP")
   property string dateFormat: setting("dateFormat", "dddd, MMMM d")
-  property bool showKeyboardLayout: boolSetting("showKeyboardLayout", true)
-  property bool showCapsLock: boolSetting("showCapsLock", true)
+  property bool showKeyboardLayout: boolSetting("showKeyboardLayout", false)
+  property bool showCapsLock: boolSetting("showCapsLock", false)
   property bool showMedia: boolSetting("showMedia", true)
   property bool showForgotPassword: boolSetting("showForgotPassword", true)
   property bool allowFingerprint: boolSetting("allowFingerprint", true)

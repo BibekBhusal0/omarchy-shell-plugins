@@ -18,7 +18,7 @@ New in this clone:
 - Security prompt for "Forgot password" that alerts and blanks the screen
 - Separate password and fingerprint PAM authentication flows
 - Full keyboard navigation across every control
-- Current keyboard layout and Caps Lock warning below the password field
+- Optional keyboard layout and Caps Lock indicators below the password field (off by default)
 - Configurable wallpaper dim and blur
 - Optional English and Russian interface language
 
@@ -43,8 +43,8 @@ Options live in `~/.config/omarchy/lock.json` (re-read every 10 seconds, so edit
   "language": "auto",
   "timeFormat": "hh:mm AP",
   "dateFormat": "dddd, MMMM d",
-  "showKeyboardLayout": true,
-  "showCapsLock": true,
+  "showKeyboardLayout": false,
+  "showCapsLock": false,
   "showMedia": true,
   "showForgotPassword": true,
   "allowFingerprint": true,
