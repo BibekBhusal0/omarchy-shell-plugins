@@ -28,6 +28,7 @@ Item {
   property bool hasPendingLaunch: false
   readonly property string searchScript: Qt.resolvedUrl("search.sh").toString().replace(/^file:\/\//, "")
   readonly property string ensureScript: Qt.resolvedUrl("ensure-note.sh").toString().replace(/^file:\/\//, "")
+  readonly property string clipboardScript: Qt.resolvedUrl("read-clipboard").toString().replace(/^file:\/\//, "")
 
   // Shares the [menu] surface tokens so themes style it like the menu.
   property color background: Commons.Color.menu.background
@@ -49,6 +50,10 @@ Item {
   property bool searchPending: false
   property int maxSearchBytes: 4194304
   property int searchTimeoutMs: 15000
+  property int maxPasteBytes: 2048
+  property int maxPasteChars: 512
+  property int pasteTimeoutMs: 12000
+  property int pasteSerial: 0
 
   function open(payloadJson) {
     var payload = ({});
@@ -59,6 +64,7 @@ Item {
     }
     var nextVault = payload.vaultPath || payload.vault || payload.vaultName || "";
     root.payloadVaultPath = String(nextVault || "");
+    root.pasteSerial += 1;
     root.opened = true;
     root.filterText = "";
     root.selectedIndex = 0;
@@ -74,6 +80,11 @@ Item {
 
   function close() {
     root.opened = false;
+    root.pasteSerial += 1;
+    if (pasteProc.running) {
+      pasteWatchdog.stop();
+      root.killProc(pasteProc);
+    }
   }
 
   function toggle() {
@@ -427,6 +438,32 @@ Item {
     root.filter();
   }
 
+  function pasteClipboard() {
+    if (pasteProc.running)
+      return;
+    root.pasteSerial += 1;
+    pasteProc.serial = root.pasteSerial;
+    pasteProc.collected = "";
+    pasteProc.collectedBytes = 0;
+    pasteProc.stderrBytes = 0;
+    pasteProc.overflowed = false;
+    pasteProc.timedOut = false;
+    pasteProc.command = [root.clipboardScript, String(root.maxPasteBytes)];
+    pasteWatchdog.restart();
+    pasteProc.running = true;
+  }
+
+  // Keep the first line, drop control characters and cap the length, so a
+  // pasted note name behaves like typed text.
+  function applyPaste(text) {
+    if (!root.opened)
+      return;
+    var line = String(text || "").split(/\r?\n/)[0];
+    line = line.replace(/[\u0000-\u001f\u007f]/g, "").trim().substring(0, root.maxPasteChars);
+    if (line)
+      root.setFilter(root.filterText + line);
+  }
+
   function disarmPointer() {
     pointerGate.reset();
   }
@@ -648,6 +685,76 @@ Item {
     id: launchProc
   }
 
+  Timer {
+    id: pasteWatchdog
+    interval: root.pasteTimeoutMs
+    repeat: false
+    onTriggered: {
+      if (pasteProc.running) {
+        pasteProc.timedOut = true;
+        pasteProc.collected = "";
+        pasteProc.collectedBytes = 0;
+        pasteProc.stderrBytes = 0;
+        root.killProc(pasteProc);
+      }
+    }
+  }
+
+  Process {
+    id: pasteProc
+    property string collected: ""
+    property int collectedBytes: 0
+    property int stderrBytes: 0
+    property bool overflowed: false
+    property bool timedOut: false
+    property int serial: 0
+    stdout: SplitParser {
+      onRead: function (data) {
+        if (pasteProc.overflowed || pasteProc.timedOut)
+          return;
+        var chunk = String(data + "\n");
+        if (pasteProc.collectedBytes + chunk.length > root.maxPasteBytes) {
+          pasteProc.overflowed = true;
+          pasteProc.collected = "";
+          pasteProc.collectedBytes = 0;
+          root.killProc(pasteProc);
+          return;
+        }
+        pasteProc.collected += chunk;
+        pasteProc.collectedBytes += chunk.length;
+      }
+    }
+    stderr: SplitParser {
+      onRead: function (data) {
+        if (pasteProc.overflowed || pasteProc.timedOut)
+          return;
+        var chunk = String(data + "\n");
+        if (pasteProc.stderrBytes + chunk.length > root.maxPasteBytes) {
+          pasteProc.overflowed = true;
+          pasteProc.collected = "";
+          pasteProc.collectedBytes = 0;
+          root.killProc(pasteProc);
+          return;
+        }
+        pasteProc.stderrBytes += chunk.length;
+      }
+    }
+    onExited: function (exitCode) {
+      pasteWatchdog.stop();
+      var text = pasteProc.collected;
+      var failed = pasteProc.overflowed || pasteProc.timedOut;
+      var stale = pasteProc.serial !== root.pasteSerial;
+      pasteProc.collected = "";
+      pasteProc.collectedBytes = 0;
+      pasteProc.stderrBytes = 0;
+      pasteProc.overflowed = false;
+      pasteProc.timedOut = false;
+      if (stale || failed || exitCode !== 0)
+        return;
+      root.applyPaste(text);
+    }
+  }
+
   PointerMoveGate {
     id: pointerGate
     referenceItem: card
@@ -705,6 +812,9 @@ Item {
               root.setFilter("");
             else
               root.close();
+            event.accepted = true;
+          } else if (event.matches(StandardKey.Paste)) {
+            root.pasteClipboard();
             event.accepted = true;
           } else if (Util.editsFilter(event, root.filterText)) {
             root.setFilter(Util.editedFilter(event, root.filterText));

@@ -1,7 +1,7 @@
 ## New features
 
-- Open the selected note in Hype with `Alt+H`.
+- Paste the clipboard into the search filter with Ctrl+V, Shift+Insert, or any standard paste key.
 
 ## Fixes
 
-- Compatible with Qt 6.12 used by Omarchy 4.5 and later
+- Fuzzy search skips fields that cannot match the query, so filtering large vaults is faster.
